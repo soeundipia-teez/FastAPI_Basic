@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>05 세션 로그인 — 동작 원리</title><style>
+<title>06 세션 로그인 — 동작 원리</title><style>
 :root{--blue:#2563EB;--blue-l:#EFF6FF;--blue-b:#BFDBFE;--pur:#7C3AED;--pur-l:#F5F3FF;--pur-b:#DDD6FE;--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--panel:#F8FAFC;--red:#B42318}
 *{box-sizing:border-box}
 html,body{margin:0;background:#fff;color:var(--ink)}
@@ -36,7 +36,7 @@ table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-ali
 table.cmp th{background:var(--panel)}
 </style></head>
 <body><div class="bar"></div><div class="wrap">
-<header><div class="top"><span class="badge">인증과 세션 · 05</span><h1>세션 로그인</h1></div>
+<header><div class="top"><span class="badge">인증과 세션 · 06</span><h1>세션 로그인</h1></div>
 <p class="sub">로그인 정보를 서명된 쿠키에 담아 두고, 요청마다 미들웨어가 꺼내 주는 방식</p><div class="chips"><span class="chip">05_session/main.py</span><span class="chip p">pytest 10개</span><span class="chip">SessionMiddleware</span><span class="chip p">itsdangerous</span></div></header>
 <nav class="toc"><a href="#s1">1. SessionMiddleware 동작</a><a href="#s2">2. 세션 쿠키의 구조</a><a href="#s3">3. 요청마다 쿠키가 어떻게 바뀌나</a><a href="#s4">4. 보안 — 위조는 막지만, 로그아웃은 서버에 기록되지 않음</a></nav>
 <section class="card" id="s1"><h2><span class="n">1</span>SessionMiddleware 동작</h2><p class="lead"><code>app.add_middleware(SessionMiddleware, …)</code>를 하면 모든 요청에서 쿠키를 읽어 <code>request.session</code>(dict)을 만들고, 응답할 때 다시 쿠키로 바꿔 줍니다.</p><svg viewBox="0 0 1100 330" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7C3AED"/></marker><marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B42318"/></marker></defs><rect x="10" y="43" width="180" height="70" rx="10" fill="#1E293B" opacity="0.05"/>
@@ -173,6 +173,6 @@ table.cmp th{background:var(--panel)}
 <text x="825.0" y="224.6" font-size="13" fill="#fff" font-weight="800" text-anchor="middle" xml:space="preserve">복사한 쿠키로 /me → {"username":"alice"}</text>
 <text x="825.0" y="252.1" font-size="11" fill="#E0E7FF" font-weight="400" text-anchor="middle" xml:space="preserve">Max-Age(1시간)까지 계속 유효 (실측)</text></svg><ul class="notes"><li>완벽한 강제 로그아웃이 필요하면 Redis·DB 같은 <b>서버 저장 세션</b>을 써야 합니다.</li><li>TODO 1 주의: <code>os.environ.get("SESSION_SECRET_KEY")</code>만 쓰면 값이 없을 때 키가 문자열 <code>"None"</code>이 되어 누구나 위조할 수 있습니다 → <code>or secrets.token_hex(32)</code></li></ul></section>
 <section class="card" id="todo"><h2><span class="n">✓</span>main.py TODO와 그림 연결</h2><p class="lead">그림의 각 부분이 학생용 main.py의 어느 TODO인지 표시했습니다.</p><div class="todo"><div><b>TODO 1</b> SESSION_SECRET_KEY → 그림 4 주의</div><div><b>TODO 2</b> add_middleware → 그림 1</div><div><b>TODO 3</b> get_session_user → 그림 1 (빈 세션 → 401)</div><div><b>TODO 4</b> POST /login (clear 후 저장) → 그림 3</div><div><b>TODO 5</b> GET /me → 그림 3</div><div><b>TODO 6</b> /visit · /logout → 그림 3</div></div></section>
-<div class="pager"><a href="04_jwt_api.html">← 04 JWT 로그인 API</a><a href="index.html">목차</a><a href="06_practice_memo.html">06 종합 — 메모 API →</a></div>
+<div class="pager"><a href="05_refresh_token.html">← 05 Refresh Token</a><a href="index.html">목차</a><a href="07_practice_memo.html">07 종합 — 메모 API →</a></div>
 <footer>step_auth/05_session</footer>
 </div></body></html>
