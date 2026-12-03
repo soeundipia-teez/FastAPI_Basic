@@ -27,14 +27,15 @@ class UserOut(BaseModel):
 
 class PasswordUpdate(BaseModel):
     # TODO 3-3: current_password / new_password(8~20자)
-    
+    current_password: str
+    new_password: str = Field(...,min_length=8, max_length=20)
 
 
 class UserDelete(BaseModel):
     # TODO 3-4: password
-    pass
+    password: str
 
 
 class MessageOut(BaseModel):
     # TODO 3-5: message(str) — 수정·탈퇴 API의 응답 모델로 사용
-    pass
+    message: str
