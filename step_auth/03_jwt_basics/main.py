@@ -23,13 +23,16 @@ def create_token(data: dict, expires_delta: timedelta = timedelta(minutes=30), k
     #   ② now = datetime.now(timezone.utc)
     #   ③ payload에 "iat": now, "exp": now + expires_delta 추가
     #   ④ return jwt.encode(payload, key, algorithm=ALGORITHM)
-    pass
+    payload = data.copy()
+    now = datetime.now(timezone.utc)
+    payload.update({"iat": now, "exp": now + expires_delta})
+    return jwt.encode(payload, key, algorithm=ALGORITHM)
 
 
 def decode_token(token: str) -> dict:
     # TODO 2: jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     #   ※ algorithms=[…] 를 빼면 DecodeError
-    pass
+    return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
 
 
 def b64url_decode(part: str) -> dict:
@@ -41,7 +44,8 @@ def b64url_decode(part: str) -> dict:
 def split_token(token: str) -> dict:
     # TODO 3: token.split(".")로 세 부분을 나눠
     #   {"header": b64url_decode(…), "payload": b64url_decode(…), "signature": 세번째 그대로}
-    pass
+    header, payload, signature = token.split(".")
+    return {"header": b64url_decode(header), "payload": b64url_decode(payload), "signature": signature}
 
 
 def check_token(token: str) -> str:
@@ -49,7 +53,13 @@ def check_token(token: str) -> str:
     #   성공 → "valid"
     #   except ExpiredSignatureError → "expired"     ← 하위 예외를 먼저!
     #   except InvalidTokenError     → "invalid"
-    pass
+    try:
+        decode_token(token)
+        return "valid"
+    except ExpiredSignatureError:
+        return "expired"
+    except InvalidTokenError:
+        return "invalid"
 
 
 def tamper_payload(token: str, **changes) -> str:
@@ -68,11 +78,27 @@ if __name__ == "__main__":
     # print(check_token(token))                               # valid
     # print(check_token(create_token({"sub": "a"}, timedelta(seconds=-1))))   # expired
     # print(check_token(tamper_payload(token, role="admin")))                  # invalid
-    pass
+    token = create_token({"sub": "alice", "role": "user"})
+    print("[1] 토큰\n ", token, "\n")
+    parts = split_token(token)
+    print("[2] 세 부분으로 쪼개기 (비밀 키 없이 읽힘!)")
+    print("  header   :", parts["header"])
+    print("  payload  :", parts["payload"])
+    print("  signature:", parts["signature"][:20], "…\n")
+    print("[3] 검증")
+    print("  정상 토큰          :", check_token(token))
+    print("  만료된 토큰        :", check_token(create_token({"sub": "alice"}, timedelta(seconds=-1))))
+    print("  role을 admin으로 위조:", check_token(tamper_payload(token, role="admin")))
+    print("  다른 키로 서명     :", check_token(create_token({"sub": "alice"}, key="another-secret-key-0123456789abcdef")))
 
 # ---------------------------------------------------------------------
 # 🤔 생각해 보기
 #   1) payload가 누구에게나 보인다면, JWT에 넣으면 안 되는 정보는?
+#   비밀번호, 비밀 키, 주민번호, 전화번호 등 노출되면 안되는 정보들은 JWT에 넣으면 안된다.
+
 #   2) role을 admin으로 바꾼 위조 토큰이 거부되는 이유는?
+#   payload가 바뀌게 되면 기존의 서명이 더이상 일치하지 않기 때문이다.
+
 #   3) except InvalidTokenError를 ExpiredSignatureError보다 위에 쓰면 어떻게 될까?
+#   만료된 토큰에 대한 오류도 Expired가 아닌 Invaild로 출력되어 나타난다.
 # ---------------------------------------------------------------------
